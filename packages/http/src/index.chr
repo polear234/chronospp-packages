@@ -1,0 +1,96 @@
+// http —— 简易 HTTP 客户端
+// 依赖系统的 curl 命令。用法:
+//   import "http"
+//   let r = http.get("https://api.example.com/data")
+//   print(r["body"])
+
+import "os"
+
+fn _quote(s) {
+    return "'" + s.replace("'", "'\\''") + "'"
+}
+
+// 检测系统里可用的 HTTP 工具
+fn _tool() {
+    if os.run("sh", "-c", "command -v curl >/dev/null 2>&1")["code"] == 0 {
+        return "curl"
+    }
+    if os.run("sh", "-c", "command -v wget >/dev/null 2>&1")["code"] == 0 {
+        return "wget"
+    }
+    return ""
+}
+
+fn _run(args) {
+    let t = _tool()
+    if t == "" {
+        return {"code": -1, "out": "", "err": "系统里没有 curl 也没有 wget"}
+    }
+    let cmd = ""
+    if t == "curl" {
+        cmd = "curl -sS -L --max-time 30"
+        for a in args {
+            cmd = cmd + " " + a
+        }
+    } else {
+        // wget：只支持 GET 场景
+        let url = args[len(args) - 1]
+        cmd = "wget -q -O - --timeout=30 " + url
+    }
+    return os.run("sh", "-c", cmd)
+}
+
+// GET 请求，返回 {code, body, err}
+fn get(url) {
+    let r = _run([_quote(url)])
+    return {
+        "code": r["code"],
+        "body": r["out"],
+        "err": r["err"]
+    }
+}
+
+// 带请求头的 GET
+fn getWith(url, headers) {
+    let args = []
+    for k in keys(headers) {
+        args = push(args, "-H " + _quote(k + ": " + headers[k]))
+    }
+    args = push(args, _quote(url))
+    let r = _run(args)
+    return {"code": r["code"], "body": r["out"], "err": r["err"]}
+}
+
+// POST JSON
+fn post(url, body) {
+    let r = _run([
+        "-X POST",
+        "-H 'Content-Type: application/json'",
+        "-d " + _quote(body),
+        _quote(url)
+    ])
+    return {"code": r["code"], "body": r["out"], "err": r["err"]}
+}
+
+// POST 表单
+fn postForm(url, data) {
+    let args = ["-X POST"]
+    for k in keys(data) {
+        args = push(args, "-d " + _quote(k + "=" + data[k]))
+    }
+    args = push(args, _quote(url))
+    let r = _run(args)
+    return {"code": r["code"], "body": r["out"], "err": r["err"]}
+}
+
+// 下载文件到本地
+fn download(url, path) {
+    let r = os.run("curl", "-sS", "-L", "--max-time", "300", "-o", path, url)
+    return {"code": r["code"], "err": r["err"]}
+}
+
+export get
+export getWith
+export post
+export postForm
+export download

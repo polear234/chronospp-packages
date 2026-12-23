@@ -1,0 +1,11 @@
+{
+    "name":  "string",
+    "import":  "string",
+    "version":  "1.0.0",
+    "description":  "字符串工具：大小写、填充、查找、替换、格式化",
+    "author":  "Chronos Contributors",
+    "main":  "index.chr",
+    "requires":  {
+
+                 }
+}

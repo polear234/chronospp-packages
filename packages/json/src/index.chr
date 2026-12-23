@@ -1,0 +1,246 @@
+// json —— 轻量 JSON 解析与生成
+// 用法:
+//   import "json"
+//   let obj = json.parse("{\"a\":1}")
+//   let text = json.stringify(obj)
+
+fn _skip(s, i) {
+    while i < len(s) {
+        let c = s[i]
+        if c == " " || c == "\n" || c == "\r" || c == "\t" {
+            i = i + 1
+        } else {
+            break
+        }
+    }
+    return i
+}
+
+fn _parseValue(s, i) {
+    i = _skip(s, i)
+    if i >= len(s) {
+        return {"v": nil, "p": i}
+    }
+    let c = s[i]
+    if c == "{" {
+        return _parseObject(s, i)
+    }
+    if c == "[" {
+        return _parseArray(s, i)
+    }
+    if c == "\"" {
+        return _parseString(s, i)
+    }
+    if c == "t" {
+        return {"v": true, "p": i + 4}
+    }
+    if c == "f" {
+        return {"v": false, "p": i + 5}
+    }
+    if c == "n" {
+        return {"v": nil, "p": i + 4}
+    }
+    return _parseNumber(s, i)
+}
+
+fn _parseNumber(s, i) {
+    let start = i
+    while i < len(s) {
+        let c = s[i]
+        let isDigit = c >= "0" && c <= "9"
+        if isDigit || c == "-" || c == "+" || c == "." || c == "e" || c == "E" {
+            i = i + 1
+        } else {
+            break
+        }
+    }
+    let text = ""
+    let j = start
+    while j < i {
+        text = text + s[j]
+        j = j + 1
+    }
+    if text.contains(".") || text.contains("e") || text.contains("E") {
+        return {"v": float(text), "p": i}
+    }
+    return {"v": int(text), "p": i}
+}
+
+fn _parseString(s, i) {
+    i = i + 1
+    let out = ""
+    while i < len(s) {
+        let c = s[i]
+        if c == "\"" {
+            return {"v": out, "p": i + 1}
+        }
+        if c == "\\" {
+            i = i + 1
+            if i >= len(s) {
+                break
+            }
+            let e = s[i]
+            if e == "n" {
+                out = out + "\n"
+            } elif e == "t" {
+                out = out + "\t"
+            } elif e == "r" {
+                out = out + "\r"
+            } elif e == "q" {
+                out = out + "\""
+            } elif e == "\\" {
+                out = out + "\\"
+            } else {
+                out = out + e
+            }
+            i = i + 1
+        } else {
+            out = out + c
+            i = i + 1
+        }
+    }
+    return {"v": out, "p": i}
+}
+
+fn _parseArray(s, i) {
+    i = i + 1
+    let arr = []
+    i = _skip(s, i)
+    if i < len(s) && s[i] == "]" {
+        return {"v": arr, "p": i + 1}
+    }
+    while i < len(s) {
+        let r = _parseValue(s, i)
+        arr = push(arr, r["v"])
+        i = _skip(s, r["p"])
+        if i >= len(s) {
+            break
+        }
+        if s[i] == "," {
+            i = i + 1
+            continue
+        }
+        if s[i] == "]" {
+            i = i + 1
+            break
+        }
+        break
+    }
+    return {"v": arr, "p": i}
+}
+
+fn _parseObject(s, i) {
+    i = i + 1
+    let obj = {}
+    i = _skip(s, i)
+    if i < len(s) && s[i] == "}" {
+        return {"v": obj, "p": i + 1}
+    }
+    while i < len(s) {
+        i = _skip(s, i)
+        if i >= len(s) || s[i] != "\"" {
+            break
+        }
+        let kr = _parseString(s, i)
+        let key = kr["v"]
+        i = _skip(s, kr["p"])
+        if i >= len(s) || s[i] != ":" {
+            break
+        }
+        i = i + 1
+        let vr = _parseValue(s, i)
+        obj[key] = vr["v"]
+        i = _skip(s, vr["p"])
+        if i >= len(s) {
+            break
+        }
+        if s[i] == "," {
+            i = i + 1
+            continue
+        }
+        if s[i] == "}" {
+            i = i + 1
+            break
+        }
+        break
+    }
+    return {"v": obj, "p": i}
+}
+
+fn parse(text) {
+    let r = _parseValue(text, 0)
+    return r["v"]
+}
+
+fn _esc(s) {
+    let out = ""
+    let i = 0
+    while i < len(s) {
+        let c = s[i]
+        if c == "\\" {
+            out = out + "\\\\"
+        } elif c == "\"" {
+            out = out + "\\\""
+        } elif c == "\n" {
+            out = out + "\\n"
+        } elif c == "\t" {
+            out = out + "\\t"
+        } else {
+            out = out + c
+        }
+        i = i + 1
+    }
+    return out
+}
+
+fn _joinParts(parts) {
+    let out = ""
+    let first = true
+    for p in parts {
+        if first {
+            out = p
+            first = false
+        } else {
+            out = out + "," + p
+        }
+    }
+    return out
+}
+
+fn _stringify(v) {
+    let t = type(v)
+    if v == nil {
+        return "null"
+    }
+    if t == "BOOLEAN" {
+        if v {
+            return "true"
+        }
+        return "false"
+    }
+    if t == "STRING" {
+        return "\"" + _esc(v) + "\""
+    }
+    if t == "ARRAY" {
+        let parts = []
+        for item in v {
+            parts = push(parts, _stringify(item))
+        }
+        return "[" + _joinParts(parts) + "]"
+    }
+    if t == "HASH" {
+        let parts = []
+        for k in keys(v) {
+            parts = push(parts, "\"" + _esc(k) + "\":" + _stringify(v[k]))
+        }
+        return "{" + _joinParts(parts) + "}"
+    }
+    return str(v)
+}
+
+fn stringify(value) {
+    return _stringify(value)
+}
+
+export parse
+export stringify

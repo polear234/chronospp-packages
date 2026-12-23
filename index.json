@@ -1,0 +1,25 @@
+{
+    "packages":  [
+                     {
+                         "path":  "packages/json/json.chm",
+                         "description":  "JSON 解析与生成",
+                         "name":  "json",
+                         "version":  "1.0.0",
+                         "import":  "json"
+                     },
+                     {
+                         "path":  "packages/string/string.chm",
+                         "description":  "字符串工具：大小写、填充、查找、替换、格式化",
+                         "name":  "string",
+                         "version":  "1.0.0",
+                         "import":  "string"
+                     },
+                     {
+                         "path":  "packages/http/http.chm",
+                         "description":  "HTTP 请求：GET / POST（依赖系统 curl）",
+                         "name":  "http",
+                         "version":  "1.0.0",
+                         "import":  "http"
+                     }
+                 ]
+}

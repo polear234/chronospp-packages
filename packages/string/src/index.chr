@@ -1,0 +1,244 @@
+// string —— 常用字符串工具
+// 用法:
+//   import "string"
+//   string.padLeft("7", 3, "0")   // "007"
+//   string.title("hello world")   // "Hello World"
+
+fn _toList(s) {
+    let out = []
+    let i = 0
+    while i < len(s) {
+        out = push(out, s[i])
+        i = i + 1
+    }
+    return out
+}
+
+fn _fromList(chars) {
+    let out = ""
+    for c in chars {
+        out = out + c
+    }
+    return out
+}
+
+// 首字母大写，其余小写
+fn capitalize(s) {
+    if len(s) == 0 {
+        return s
+    }
+    let first = s[0]
+    let rest = ""
+    let i = 1
+    while i < len(s) {
+        rest = rest + s[i]
+        i = i + 1
+    }
+    return first.upper() + rest.lower()
+}
+
+// 每个单词首字母大写
+fn title(s) {
+    let words = s.split(" ")
+    let out = []
+    for w in words {
+        out = push(out, capitalize(w))
+    }
+    return _joinWith(out, " ")
+}
+
+fn _joinWith(items, sep) {
+    let out = ""
+    let first = true
+    for it in items {
+        if first {
+            out = it
+            first = false
+        } else {
+            out = out + sep + it
+        }
+    }
+    return out
+}
+
+// 左填充到指定长度
+fn padLeft(s, width, pad) {
+    let out = s
+    while len(out) < width {
+        out = pad + out
+    }
+    return out
+}
+
+// 右填充
+fn padRight(s, width, pad) {
+    let out = s
+    while len(out) < width {
+        out = out + pad
+    }
+    return out
+}
+
+// 居中填充
+fn padCenter(s, width, pad) {
+    let out = s
+    let left = true
+    while len(out) < width {
+        if left {
+            out = pad + out
+        } else {
+            out = out + pad
+        }
+        left = !left
+    }
+    return out
+}
+
+// 重复 n 次
+fn repeat(s, n) {
+    let out = ""
+    let i = 0
+    while i < n {
+        out = out + s
+        i = i + 1
+    }
+    return out
+}
+
+// 反转
+fn reverse(s) {
+    let chars = _toList(s)
+    let out = []
+    let i = len(chars) - 1
+    while i >= 0 {
+        out = push(out, chars[i])
+        i = i - 1
+    }
+    return _fromList(out)
+}
+
+// 是否以 prefix 开头
+fn startsWith(s, prefix) {
+    if len(prefix) > len(s) {
+        return false
+    }
+    let i = 0
+    while i < len(prefix) {
+        if s[i] != prefix[i] {
+            return false
+        }
+        i = i + 1
+    }
+    return true
+}
+
+// 是否以 suffix 结尾
+fn endsWith(s, suffix) {
+    let ls = len(s)
+    let lf = len(suffix)
+    if lf > ls {
+        return false
+    }
+    let i = 0
+    while i < lf {
+        if s[ls - lf + i] != suffix[i] {
+            return false
+        }
+        i = i + 1
+    }
+    return true
+}
+
+// 子串出现位置，找不到返回 -1
+fn indexOf(s, sub) {
+    let ls = len(s)
+    let lsub = len(sub)
+    if lsub == 0 {
+        return 0
+    }
+    let i = 0
+    while i <= ls - lsub {
+        let matched = true
+        let j = 0
+        while j < lsub {
+            if s[i + j] != sub[j] {
+                matched = false
+                break
+            }
+            j = j + 1
+        }
+        if matched {
+            return i
+        }
+        i = i + 1
+    }
+    return -1
+}
+
+// 去掉首尾指定字符（默认空白）
+fn strip(s) {
+    return s.trim()
+}
+
+// 按行拆分
+fn lines(s) {
+    return s.split("\n")
+}
+
+// 截断并加省略号
+fn truncate(s, n) {
+    if len(s) <= n {
+        return s
+    }
+    let out = ""
+    let i = 0
+    while i < n {
+        out = out + s[i]
+        i = i + 1
+    }
+    return out + "…"
+}
+
+// 计数子串出现次数
+fn count(s, sub) {
+    if len(sub) == 0 {
+        return 0
+    }
+    let n = 0
+    let i = 0
+    let ls = len(s)
+    let lsub = len(sub)
+    while i <= ls - lsub {
+        let matched = true
+        let j = 0
+        while j < lsub {
+            if s[i + j] != sub[j] {
+                matched = false
+                break
+            }
+            j = j + 1
+        }
+        if matched {
+            n = n + 1
+            i = i + lsub
+        } else {
+            i = i + 1
+        }
+    }
+    return n
+}
+
+export capitalize
+export title
+export padLeft
+export padRight
+export padCenter
+export repeat
+export reverse
+export startsWith
+export endsWith
+export indexOf
+export strip
+export lines
+export truncate
+export count

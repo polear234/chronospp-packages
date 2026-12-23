@@ -1,0 +1,11 @@
+{
+    "name":  "http",
+    "import":  "http",
+    "version":  "1.0.0",
+    "description":  "HTTP 请求：GET / POST（依赖系统 curl）",
+    "author":  "Chronos Contributors",
+    "main":  "index.chr",
+    "requires":  {
+
+                 }
+}

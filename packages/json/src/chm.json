@@ -1,0 +1,11 @@
+{
+    "name":  "json",
+    "import":  "json",
+    "version":  "1.0.0",
+    "description":  "JSON 解析与生成（Chronospp 包版本）",
+    "author":  "Chronos Contributors",
+    "main":  "index.chr",
+    "requires":  {
+
+                 }
+}
