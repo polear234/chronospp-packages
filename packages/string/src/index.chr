@@ -37,16 +37,6 @@ fn capitalize(s) {
     return first.upper() + rest.lower()
 }
 
-// 每个单词首字母大写
-fn title(s) {
-    let words = s.split(" ")
-    let out = []
-    for w in words {
-        out = push(out, capitalize(w))
-    }
-    return _joinWith(out, " ")
-}
-
 fn _joinWith(items, sep) {
     let out = ""
     let first = true
@@ -59,6 +49,16 @@ fn _joinWith(items, sep) {
         }
     }
     return out
+}
+
+// 每个单词首字母大写
+fn title(s) {
+    let words = s.split(" ")
+    let out = []
+    for w in words {
+        out = push(out, capitalize(w))
+    }
+    return _joinWith(out, " ")
 }
 
 // 左填充到指定长度

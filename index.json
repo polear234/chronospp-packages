@@ -11,7 +11,7 @@
                          "path":  "packages/string/string.chm",
                          "description":  "字符串工具：大小写、填充、查找、替换、格式化",
                          "name":  "string",
-                         "version":  "1.0.0",
+                         "version":  "1.0.1",
                          "import":  "string"
                      },
                      {
